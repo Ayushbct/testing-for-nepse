@@ -49,11 +49,15 @@ import argparse
 import hashlib
 from pathlib import Path
 from typing import Optional
-
+import os
 import numpy as np
 import pandas as pd
 from openpyxl import load_workbook
-
+import sending_email
+sending_mail= True
+email_subject=""
+email_body=""
+attachment_file=""
 
 # ============================== CONFIG ==================================
 
@@ -562,10 +566,25 @@ def find_long_not_t1_stocks(
     output = pd.DataFrame(results)
     output = output.reindex(columns=columns)
 
-    return output.sort_values(
-        ["Entry Date", "Symbol"],
-        ascending=[False, True]
-    ).reset_index(drop=True)
+    output = output.sort_values(["Entry Date", "Symbol"],ascending=[False, True])
+    global email_body
+
+    email_body += "\n\nStocks whose position has reached Long but not T1:\n"
+
+    if not output.empty:
+        for _, row in output.iterrows():
+            email_body += (
+                f"\n{row['Symbol']} | "
+                f"T1 Target: {row['T1 Target']:.2f} | "
+                f"T1 Entry Date: {pd.Timestamp(row['Entry Date']).date()}"
+            )
+    else:
+        email_body += "\nNo stocks have reached Long but not T1."
+
+    return output.reset_index(drop=True)
+    
+
+
 
 
 # ================================ SCANNER ===============================
@@ -584,13 +603,14 @@ def find_t1_reached_stocks(
 
     symbols = combined["Symbol"].dropna().unique()
     # print(f"\nScanning {len(symbols)} symbols...\n")
-
+    
     for symbol, symbol_df in combined.groupby("Symbol", sort=True):
         try:
             result = scan_one_symbol(symbol_df)
 
             if result is not None:
                 results.append(result)
+                
                 # print(
                 #     f"T1 reached: {symbol} | "
                 #     f"{result['Signal']} | "
@@ -643,7 +663,20 @@ def find_t1_reached_stocks(
     output = output.sort_values(
         ["T1 Date", "Symbol"],
         ascending=[False, True]
-    )
+    ).reset_index(drop=True)
+
+    global email_body
+
+    email_body += "Stocks whose position has reached T1:\n"
+
+    if not output.empty:
+        for _, row in output.iterrows():
+            email_body += (
+                f"\n{row['Symbol']} | "
+                f"T1 date: {pd.Timestamp(row['T1 Date']).date()}"
+            )
+    else:
+        email_body += "\nNo stocks have reached T1."
 
     return output.reset_index(drop=True)
 
@@ -736,3 +769,11 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    if sending_mail:
+        
+        email_subject=f"Trend Target Ribbon - T1 Stock Scanner Report"
+        print(f"{email_subject}")
+        print(f"\n{email_body}")
+        sending_email.send_email(email_subject, email_body)
+        print(f"Email sent successfully.")
+            
