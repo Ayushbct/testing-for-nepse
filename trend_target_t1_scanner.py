@@ -513,7 +513,7 @@ def find_long_not_t1_stocks(
         .head(7)
     )
 
-    print("\nScanning for LONG signals that have not reached T1...\n")
+    print("Scanning for LONG signals that have not reached T1...")
 
     for symbol, symbol_df in combined.groupby("Symbol", sort=True):
         try:
@@ -702,7 +702,7 @@ def main() -> None:
     else:
         print(
             f"Found {len(results)} stock(s) whose latest position "
-            "has reached T1:\n"
+            "has reached T1:"
         )
         # print(results.to_string(index=False))
 
@@ -713,7 +713,7 @@ def main() -> None:
         engine="openpyxl",
     )
 
-    print(f"\nExcel report saved to: {output_path.resolve()}")
+    print(f"Excel report saved to: {output_path.resolve()}")
     
     # Generate second report: LONG signals not yet reaching T1
     pending_results = find_long_not_t1_stocks(
