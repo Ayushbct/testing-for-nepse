@@ -19,18 +19,11 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Install system dependencies (for Pillow)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libjpeg-dev zlib1g-dev libpng-dev libtiff-dev libfreetype6-dev
+
 
       - name: Install Python dependencies
         run: |
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          else
-            echo "No requirements.txt found, skipping installation."
-          fi
+          pip install numpy pandas openpyxl python-dotenv
 
       - name: Run trend_target_t1_scanner.py
         env:
