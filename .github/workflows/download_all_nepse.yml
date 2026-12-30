@@ -1,9 +1,12 @@
 name: Run .py to download combined_excel.xlsx
 
 on:
-
   schedule:
-    - cron: '15 1 * * *'  # 1:15 AM UTC (7:00 AM NPT)
+    - cron: '45 10 * * *'  # 10:45 AM UTC Sunday to Friday (4:30 PM NPT)
+    - cron: '00 11 * * *'  # 11:00 AM UTC (4:45 PM NPT)
+    - cron: '15 11 * * *'  # 11:15 AM UTC (5:00 PM NPT)
+    - cron: '45 13 * * *'  # 1:45 PM UTC (7:30 PM NPT)
+    - cron: '00 14 * * *'  # 2:00 PM UTC (8:00 PM NPT)
 
   workflow_dispatch:
 
@@ -39,9 +42,15 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git add combined_excel.xlsx
-          git diff --cached --quiet combined_excel.xlsx || git commit -m "📝 Update combined_excel.xlsx [automated]"
-          git push origin main
+          # Check if combined_excel.xlsx changed in the working tree or staged area
+          if git diff --quiet HEAD -- combined_excel.xlsx; then
+            echo "combined_excel.xlsx has NOT changed. Skipping commit."
+          else
+            echo "combined_excel.xlsx changed. Committing all changes."
+            git add -A
+            git commit -m "📝 Update files including combined_excel.xlsx [automated]"
+            git push origin HEAD:main
+          fi
 
           
       
