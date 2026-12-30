@@ -1,10 +1,10 @@
 name: Run .py for Trend Target
 
 on:
-  workflow_run:
-    workflows: ["Run .py to download combined_excel.xlsx"]
-    types:
-      - completed
+  # workflow_run:
+  #   workflows: ["Run .py to download combined_excel.xlsx"]
+  #   types:
+  #     - completed
   push:
     paths: 
       - 'combined_excel.xlsx'
